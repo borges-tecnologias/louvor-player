@@ -1,0 +1,333 @@
+<?php
+/** Painel administrativo: indicadores, usuários e moderação de músicas. */
+declare(strict_types=1);
+defined('APP_ROOT') || exit;
+
+function music_storage_bytes(): int
+{
+    $total = 0;
+    foreach (glob(APP_ROOT . '/' . MUSIC_DIR . '/*.mp3') ?: [] as $f) {
+        $total += (int)@filesize($f);
+    }
+    return $total;
+}
+
+route('admin_dashboard', function (): void {
+    $users = q_all('SELECT u.id AS user_id, u.username, u.full_name, u.email, u.is_admin, u.avatar_path, u.created_at,
+                           COUNT(s.id) AS song_count, COALESCE(SUM(s.play_count), 0) AS plays
+                    FROM users u LEFT JOIN songs s ON s.user_id = u.id
+                    GROUP BY u.id ORDER BY song_count DESC, u.username');
+    $pending = q_all('SELECT s.id, s.title, s.artist, s.visibility_status, s.uploaded_at, s.duration, u.username, u.full_name
+                      FROM songs s LEFT JOIN users u ON u.id = s.user_id WHERE s.visibility_status IN (0, 2) ORDER BY s.uploaded_at DESC');
+    $base = base_url();
+    $top = q_all('SELECT id, title, artist, play_count FROM songs ORDER BY play_count DESC, title LIMIT 8');
+    $weekly = q_all("SELECT DATE_SUB(DATE(uploaded_at), INTERVAL WEEKDAY(uploaded_at) DAY) AS starts, COUNT(*) AS n
+                     FROM songs WHERE uploaded_at >= CURDATE() - INTERVAL 12 WEEK GROUP BY starts ORDER BY starts");
+    $agg = q_one('SELECT COUNT(*) AS songs, COALESCE(SUM(duration), 0) AS seconds, COALESCE(SUM(play_count), 0) AS plays,
+                         SUM(uploaded_at >= NOW() - INTERVAL 30 DAY) AS new30 FROM songs');
+    $prayer = q_one('SELECT COALESCE(SUM(minutes), 0) AS minutes, COUNT(DISTINCT user_id) AS people FROM prayer_logs WHERE log_date >= CURDATE() - INTERVAL 30 DAY');
+
+    ok([
+        'totals' => [
+            'users'   => count($users),
+            'songs'   => (int)$agg['songs'],
+            'pending' => count(array_filter($pending, static fn($p) => (int)$p['visibility_status'] === 0)),
+            'private' => count(array_filter($pending, static fn($p) => (int)$p['visibility_status'] === 2)),
+        ],
+        'insights' => [
+            'library_hours'       => round((float)$agg['seconds'] / 3600, 1),
+            'total_plays'         => (int)$agg['plays'],
+            'new_last_30_days'    => (int)$agg['new30'],
+            'storage_mb'          => round(music_storage_bytes() / 1048576),
+            'prayer_minutes_30d'  => (int)$prayer['minutes'],
+            'prayer_people_30d'   => (int)$prayer['people'],
+            'top_tracks'          => array_map(static fn($t) => ['id' => (int)$t['id'], 'titulo' => $t['title'], 'artista' => $t['artist'], 'play_count' => (int)$t['play_count']], $top),
+            'uploads_per_week'    => array_map(static fn($w) => ['week_start' => $w['starts'], 'count' => (int)$w['n']], $weekly),
+        ],
+        'users' => array_map(static fn($r) => [
+            'user_id'    => (int)$r['user_id'],
+            'username'   => $r['username'],
+            'nome'       => $r['full_name'] ?: $r['username'],
+            'email'      => $r['email'],
+            'is_admin'   => (bool)$r['is_admin'],
+            'avatar'     => absolute_url($r['avatar_path']),
+            'song_count' => (int)$r['song_count'],
+            'plays'      => (int)$r['plays'],
+            'created_at' => $r['created_at'],
+        ], $users),
+        'pending_songs' => array_map(static fn($p) => [
+            'id'                => (int)$p['id'],
+            'titulo'            => $p['title'],
+            'artista'           => $p['artist'],
+            'duracao'           => (float)$p['duration'],
+            'visibility_status' => (int)$p['visibility_status'],
+            'username'          => $p['username'],
+            'uploader_name'     => $p['full_name'] ?: ($p['username'] ?: 'Desconhecido'),
+            'url_stream'        => "$base/api.php?action=track_stream&id=" . (int)$p['id'],
+            'artwork_seed'      => sprintf('%08x', artwork_seed((string)$p['artist'], (string)$p['title'])),
+            'uploaded_at'       => $p['uploaded_at'],
+        ], $pending),
+    ]);
+}, ['admin' => true]);
+
+route('get_dashboard_stats', fn() => ok(q_all('SELECT u.id AS user_id, u.username, COUNT(s.id) AS song_count FROM users u LEFT JOIN songs s ON s.user_id = u.id GROUP BY u.id ORDER BY song_count DESC')), ['admin' => true]);
+
+route('get_all_users', function (): void {
+    ok(array_map(static fn($r) => ['id' => (int)$r['id'], 'username' => $r['username'], 'full_name' => $r['full_name'], 'email' => $r['email'], 'is_admin' => (bool)$r['is_admin']],
+        q_all('SELECT id, username, full_name, email, is_admin FROM users ORDER BY id')));
+}, ['admin' => true]);
+
+route('get_all_users_for_masquerade', fn() => ok(q_all('SELECT id, username, full_name FROM users WHERE id <> ? ORDER BY username', [Ctx::realUserId()])), ['admin' => true]);
+
+route('get_songs_by_user', function (): void {
+    $uid = query_int('user_id');
+    $ids = array_column(q_all('SELECT id FROM songs WHERE user_id = ? ORDER BY uploaded_at DESC, id DESC', [$uid]), 'id');
+    $out = [];
+    foreach ($ids as $id) {
+        if ($row = find_track((int)$id, false)) {
+            $t = format_track($row);
+            // Campos antigos mantidos para compatibilidade.
+            $out[] = $t + ['title' => $t['titulo'], 'artist' => $t['artista'], 'duration' => $t['duracao'], 'visibility_status' => $t['visibilidade']];
+        }
+    }
+    ok($out);
+}, ['admin' => true]);
+
+route('get_pending_songs', fn() => ok(q_all('SELECT s.id, s.title, s.artist, s.visibility_status, u.username FROM songs s LEFT JOIN users u ON u.id = s.user_id WHERE s.visibility_status IN (0, 2) ORDER BY s.uploaded_at DESC')), ['admin' => true]);
+
+route('update_song_visibility', function (): void {
+    $id = input_int('song_id');
+    $status = input_int('status', -1);
+    if ($id <= 0 || !in_array($status, [0, 1, 2], true)) {
+        fail('Dados inválidos.', 422);
+    }
+    if (q_exec('UPDATE songs SET visibility_status = ? WHERE id = ?', [$status, $id]) === 0 && !q_val('SELECT 1 FROM songs WHERE id = ?', [$id])) {
+        fail('Música não encontrada.', 404);
+    }
+    ok(['id' => $id, 'visibility_status' => $status], [
+        0 => 'Música enviada para revisão (pendente).',
+        1 => 'Música aprovada e publicada!',
+        2 => 'Música marcada como privada.',
+    ][$status]);
+}, ['admin' => true, 'methods' => ['POST']]);
+
+function admin_user_payload(bool $creating): array
+{
+    $username = input_str('username', '', null, 50);
+    $email = input_str('email', '', null, 255);
+    $fullName = input_str('full_name', '', null, 255);
+    $password = (string)input('password', '');
+    if (!preg_match('/^[A-Za-z0-9_.\-]{3,50}$/', $username)) {
+        fail('Usuário deve ter 3–50 caracteres (letras, números, ponto, hífen ou sublinhado).', 422);
+    }
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        fail('E-mail inválido.', 422);
+    }
+    if ($creating || $password !== '') {
+        validate_new_password($password);
+    }
+    return [$username, $email ?: null, $fullName, $password, filter_var(input('is_admin', false), FILTER_VALIDATE_BOOLEAN) ? 1 : 0];
+}
+
+route('create_user', function (): void {
+    [$username, $email, $fullName, $password, $isAdmin] = admin_user_payload(true);
+    if (q_val('SELECT 1 FROM users WHERE username = ?', [$username])) {
+        fail('Este nome de usuário já existe.', 409);
+    }
+    $id = q_insert('INSERT INTO users (username, full_name, email, password_hash, is_admin) VALUES (?, ?, ?, ?, ?)',
+        [$username, $fullName, $email, password_hash($password, PASSWORD_DEFAULT), $isAdmin]);
+    ok(['id' => $id], 'Usuário criado com sucesso.');
+}, ['admin' => true, 'methods' => ['POST']]);
+
+route('update_user', function (): void {
+    $uid = input_int('user_id');
+    if (!q_val('SELECT 1 FROM users WHERE id = ?', [$uid])) {
+        fail('Usuário não encontrado.', 404);
+    }
+    [$username, $email, $fullName, $password, $isAdmin] = admin_user_payload(false);
+    if (q_val('SELECT 1 FROM users WHERE username = ? AND id <> ?', [$username, $uid])) {
+        fail('Este nome de usuário já existe.', 409);
+    }
+    if ($uid === Ctx::realUserId() && !$isAdmin) {
+        fail('Você não pode remover seu próprio acesso de administrador.', 422);
+    }
+    q_exec('UPDATE users SET username = ?, full_name = ?, email = ?, is_admin = ? WHERE id = ?', [$username, $fullName, $email, $isAdmin, $uid]);
+    if ($password !== '') {
+        q_exec('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $uid]);
+        q_exec('DELETE FROM api_tokens WHERE user_id = ?', [$uid]);
+    }
+    ok(['id' => $uid], 'Usuário atualizado com sucesso.');
+}, ['admin' => true, 'methods' => ['POST']]);
+
+route('delete_user', function (): void {
+    $uid = input_int('user_id');
+    if ($uid === Ctx::realUserId() || $uid === Ctx::$userId) {
+        fail('Você não pode excluir a conta em uso.', 422);
+    }
+    if (q_exec('DELETE FROM users WHERE id = ?', [$uid]) === 0) {
+        fail('Usuário não encontrado.', 404);
+    }
+    ok(['id' => $uid], 'Usuário excluído. As músicas enviadas por ele continuam na biblioteca.');
+}, ['admin' => true, 'methods' => ['POST', 'DELETE']]);
+
+/* --- Backups ------------------------------------------------------------- */
+function ini_bytes(string $k): int
+{
+    $v = trim((string)ini_get($k));
+    $n = (int)$v;
+    return match (strtolower(substr($v, -1))) { 'g' => $n * 1073741824, 'm' => $n * 1048576, 'k' => $n * 1024, default => $n ?: 2097152 };
+}
+
+route('backup_list', function (): void {
+    $all = backup_all();
+    ok([
+        'backups'    => array_map('backup_public', $all),
+        'running'    => ($r = backup_running()) ? backup_public($r) : null,
+        'limit'      => BACKUP_MAX,
+        'disk_free'  => (int)@disk_free_space(backup_dir()),
+        'used'       => array_sum(array_map(static fn($m) => (int)($m['size'] ?? 0), $all)),
+        'restore'    => restore_state(),
+        'chunk_size' => min(8 * 1048576, max(1048576, (int)(min(ini_bytes('upload_max_filesize'), ini_bytes('post_max_size')) * 0.8))),
+    ]);
+}, ['admin' => true]);
+
+route('backup_create', function (): void {
+    if ($r = backup_running()) {
+        fail('Já existe um backup em andamento.', 409, backup_public($r));
+    }
+    if (!function_exists('exec')) {
+        fail('O servidor não permite iniciar tarefas em segundo plano (exec desativado).', 503);
+    }
+    $id = 'bkp_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3));
+    $me = user_row(Ctx::realUserId());
+    $meta = [
+        'id' => $id, 'status' => 'running', 'percent' => 0, 'step' => 'Preparando...',
+        'note' => mb_substr(trim(input_str('note', '', null, 200)), 0, 200),
+        'created_at' => date('c'), 'created_by' => Ctx::realUserId(),
+        'created_by_name' => $me['full_name'] ?? $me['username'] ?? null,
+    ];
+    backup_write($meta);
+    $log = backup_dir() . "/.$id.log";
+    exec('nohup ' . escapeshellarg(php_cli_path()) . ' ' . escapeshellarg(APP_ROOT . '/bin/backup.php') . ' ' . escapeshellarg($id)
+        . ' > ' . escapeshellarg($log) . ' 2>&1 &');
+    ok(backup_public($meta), 'Backup iniciado. Você pode continuar usando o app.');
+}, ['admin' => true, 'methods' => ['POST']]);
+
+route('backup_status', function (): void {
+    $m = backup_read(query_str('id', '', 40)) ?? fail('Backup não encontrado.', 404);
+    ok(backup_public($m));
+}, ['admin' => true]);
+
+route('backup_delete', function (): void {
+    $id = input_str('id', '', null, 40);
+    $m = backup_read($id) ?? fail('Backup não encontrado.', 404);
+    if ($m['status'] === 'running') {
+        fail('Aguarde o backup terminar para excluí-lo.', 409);
+    }
+    backup_delete($id);
+    @unlink(backup_dir() . "/.$id.log");
+    ok(['id' => $id], 'Backup excluído.');
+}, ['admin' => true, 'methods' => ['POST', 'DELETE']]);
+
+route('backup_download', function (): void {
+    $m = backup_read(query_str('id', '', 40)) ?? fail('Backup não encontrado.', 404);
+    $file = backup_zip_path($m['id']);
+    if ($m['status'] !== 'done' || !is_file($file)) {
+        fail('Este backup não está disponível para download.', 409);
+    }
+    set_time_limit(0);
+    db()->close();
+    send_file($file, 'application/zip', backup_public($m)['filename'], 'private, no-store');
+}, ['admin' => true, 'binary' => true, 'methods' => ['GET']]);
+
+/* --- Restauração ---------------------------------------------------------- */
+route('backup_restore', function (): void {
+    $id = input_str('id', '', null, 40);
+    $m = backup_read($id) ?? fail('Backup não encontrado.', 404);
+    if ($m['status'] !== 'done' || !is_file(backup_zip_path($id))) {
+        fail('Este backup não pode ser restaurado.', 409);
+    }
+    if (backup_running() || (restore_state()['status'] ?? '') === 'running') {
+        fail('Já existe um backup ou uma restauração em andamento.', 409);
+    }
+    if (input_str('confirm', '', null, 20) !== 'RESTAURAR') {
+        fail('Confirmação inválida.', 422);
+    }
+    if (!function_exists('exec')) {
+        fail('O servidor não permite iniciar tarefas em segundo plano (exec desativado).', 503);
+    }
+    $me = user_row(Ctx::realUserId());
+    restore_write(['status' => 'running', 'percent' => 0, 'step' => 'Iniciando...', 'backup_id' => $id,
+        'backup_created_at' => $m['created_at'], 'started_at' => date('c'), 'by' => Ctx::realUserId(), 'by_name' => $me['full_name'] ?? $me['username'] ?? null]);
+    exec('nohup ' . escapeshellarg(php_cli_path()) . ' ' . escapeshellarg(APP_ROOT . '/bin/restore.php') . ' ' . escapeshellarg($id)
+        . ' > ' . escapeshellarg(backup_dir() . '/.restore.log') . ' 2>&1 &');
+    ok(restore_state(), 'Restauração iniciada.');
+}, ['admin' => true, 'methods' => ['POST']]);
+
+route('restore_status', fn() => ok(restore_state()), ['admin' => true]);
+
+/** Envio de um backup do computador em partes (contorna o limite de upload do servidor). */
+route('backup_upload', function (): void {
+    $uid = preg_replace('/[^a-f0-9]/', '', input_str('upload_id', '', null, 32));
+    $offset = (int)input('offset', 0);
+    $final = filter_var(input('final', false), FILTER_VALIDATE_BOOLEAN);
+    if (strlen($uid) !== 32) {
+        fail('Envio inválido.', 422);
+    }
+    $part = backup_dir() . "/.upload-$uid.part";
+    $have = is_file($part) ? filesize($part) : 0;
+    if ($offset !== $have) {
+        fail('Parte fora de ordem; reenvie a partir de ' . $have . ' bytes.', 409, ['offset' => $have]);
+    }
+    $chunk = $_FILES['chunk']['tmp_name'] ?? '';
+    if ($chunk === '' || !is_uploaded_file($chunk)) {
+        fail('Parte do arquivo não recebida.', 422);
+    }
+    file_put_contents($part, file_get_contents($chunk), FILE_APPEND | LOCK_EX);
+    if (!$final) {
+        ok(['offset' => filesize($part)]);
+    }
+    $zip = new ZipArchive();
+    if ($zip->open($part, ZipArchive::CHECKCONS) !== true || $zip->locateName('_backup/banco-de-dados.sql') === false) {
+        @unlink($part);
+        fail('Este arquivo não é um backup válido do player (precisa conter _backup/banco-de-dados.sql).', 422);
+    }
+    $songs = 0;
+    $files = $zip->numFiles;
+    $zip->close();
+    $id = 'bkp_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3));
+    rename($part, backup_zip_path($id));
+    $me = user_row(Ctx::realUserId());
+    $name = mb_substr(basename(input_str('name', 'backup.zip', null, 200)), 0, 120);
+    backup_write(['id' => $id, 'status' => 'done', 'percent' => 100, 'step' => 'Enviado', 'note' => "Enviado do computador ($name)",
+        'created_at' => date('c'), 'finished_at' => date('c'), 'created_by' => Ctx::realUserId(), 'created_by_name' => $me['full_name'] ?? $me['username'] ?? null,
+        'size' => filesize(backup_zip_path($id)), 'files' => $files, 'songs' => $songs, 'origin' => 'upload']);
+    backup_prune();
+    ok(backup_public(backup_read($id)), 'Backup enviado. Agora você pode restaurá-lo.');
+}, ['admin' => true, 'methods' => ['POST']]);
+
+/** Botão "Corrigir permissão": ajusta o que o PHP consegue e devolve o comando para o resto. */
+route('backup_fix_permissions', function (): void {
+    $fixed = [];
+    $uid = function_exists('posix_geteuid') ? posix_geteuid() : null;
+    foreach (['', '/config', '/storage', '/uploads', '/temp'] as $rel) {
+        $p = APP_ROOT . $rel;
+        if (!is_dir($p)) {
+            if ($rel === '/storage' && @mkdir($p, 0775)) { $fixed[] = 'storage/ criada'; }
+            continue;
+        }
+        // Só o dono pode mudar permissões; o PHP ajusta as pastas que pertencem a ele.
+        if (!is_writable($p) && $uid !== null && @fileowner($p) === $uid && @chmod($p, 0775)) {
+            clearstatcache(true, $p);
+            $fixed[] = ($rel === '' ? 'pasta do site' : ltrim($rel, '/') . '/') . ' liberada para gravação';
+        }
+    }
+    try {
+        $dir = backup_dir();
+    } catch (ApiError $e) {
+        fail('Não foi possível corrigir automaticamente: os arquivos pertencem a outro usuário do servidor. Rode o comando abaixo no Terminal do seu sistema (uma vez) e tente de novo.', 500,
+            ['permission' => true, 'fixed' => $fixed, 'user' => php_run_user(), 'command' => permission_fix_command()]);
+    }
+    $where = str_contains($dir, '/uploads/') ? 'uploads/' : 'storage/';
+    ok(['fixed' => $fixed, 'location' => $where], 'Permissões corrigidas. A pasta de backups está pronta (' . $where . ').');
+}, ['admin' => true, 'methods' => ['POST']]);

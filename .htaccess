@@ -1,0 +1,19 @@
+# Enable PHP
+AddType application/x-httpd-php .php
+php_value memory_limit 256M
+php_value upload_max_filesize 100M
+php_value post_max_size 100M
+
+# Enable error pages
+ErrorDocument 404 /login.php
+ErrorDocument 403 /login.php
+
+# Security headers
+Header set X-Content-Type-Options "nosniff"
+Header set X-Frame-Options "SAMEORIGIN"
+Header set X-XSS-Protection "1; mode=block"
+
+# Enable compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>

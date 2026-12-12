@@ -1,0 +1,24 @@
+Louvor Player — versão 1.0.1 • Borges Tecnologias
+
+INSTALAÇÃO NOVA
+  1. Envie o conteúdo desta pasta para o servidor (raiz do site ou uma subpasta).
+  2. Crie um banco MySQL ou MariaDB e um usuário com acesso a ele (ex.: aaPanel → Banco de dados).
+  3. Abra no navegador: https://seusite/install.php (ou https://seusite/subpasta/install.php).
+  4. Informe o banco, crie o administrador e clique em Instalar.
+  5. Apague o arquivo install.php do servidor.
+
+ATUALIZAÇÃO (já instalado)
+  1. Envie os arquivos novos por cima dos antigos. O pacote NÃO contém config/bd.php,
+     então a configuração do banco existente é preservada (assim como músicas, capas e backups).
+  2. Abra https://seusite/install.php, entre com um administrador e clique em Atualizar
+     (aplica as atualizações do banco sem apagar dados).
+  3. Apague o arquivo install.php do servidor.
+
+REQUISITOS
+  PHP 8.1+ com mysqli, gd, zip, curl e mbstring; MySQL 5.7+/8.x ou MariaDB 10.3+.
+  Opcional: ffmpeg (converter áudios e importar do YouTube) e yt-dlp (importar do YouTube).
+  O usuário do PHP (ex.: www) precisa poder gravar na pasta do site.
+
+SEGURANÇA (recomendado no Nginx/aaPanel)
+  location ^~ /storage/ { deny all; }
+  location ~ ^/(app|bin|config|database)/ { deny all; }
