@@ -352,7 +352,8 @@ route('delete_song', function (): void {
     $id = input_int(['song_id', 'track_id']);
     $song = q_one('SELECT filepath, cover_art FROM songs WHERE id = ?', [$id]) ?? fail('Música não encontrada.', 404);
     db_transaction(static fn() => q_exec('DELETE FROM songs WHERE id = ?', [$id]));
-    if ($f = resolve_media_path((string)$song['filepath'])) {
+    // Duplicadas podem apontar para o mesmo arquivo: só apaga o MP3 se nenhuma outra música o usa.
+    if (!q_val('SELECT 1 FROM songs WHERE filepath = ? LIMIT 1', [$song['filepath']]) && ($f = resolve_media_path((string)$song['filepath']))) {
         @unlink($f);
     }
     prune_covers([$song['cover_art']]); // capa de álbum pode ser compartilhada

@@ -1097,3 +1097,25 @@
   .zoom-view figcaption { color: #fff; font-size: 14px; text-align: center; max-width: 86vw; }
   .zoom-view .icon-btn { position: fixed; top: calc(env(safe-area-inset-top) + 12px); right: 12px; color: #fff; background: rgb(0 0 0 / .45); }
 }
+@layer components {
+  /* Administração → Duplicadas */
+  .dup-help { font-size: 13px; }
+  .dup-summary { font-weight: 700; margin-bottom: 10px; }
+  .dup-group { padding: 14px 16px; margin-bottom: 12px; display: grid; gap: 8px; }
+  .dup-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .dup-head .pill { padding: 1px 8px; font-size: 11px; }
+  .dup-count { margin-left: auto; font-size: 12.5px; }
+  .dup-row { cursor: default; content-visibility: visible; grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .dup-art .art { width: 48px; border-radius: 8px; }
+  .dup-info { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+  .dup-info > span { display: inline-flex; align-items: center; gap: 4px; }
+  .dup-info .pill { padding: 0 8px; font-size: 11px; }
+  .dup-missing { color: var(--danger); }
+  .dup-actions { gap: 6px !important; }
+  .dup-actions .btn { gap: 6px; }
+  .dup-del:hover { color: var(--danger); border-color: color-mix(in oklch, var(--danger) 50%, transparent); }
+  @media (max-width: 640px) {
+    .dup-row { grid-template-columns: 48px minmax(0, 1fr); }
+    .dup-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  }
+}

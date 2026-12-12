@@ -2,6 +2,18 @@
 
 Todas as mudanças importantes do Louvor Player ficam registradas aqui.
 
+## 1.0.3 — 12/12/2026
+
+### Administração
+- Nova aba **Duplicadas**, que procura músicas repetidas de duas formas:
+  - **Mesmo título e artista**, sem diferenciar acentos e maiúsculas ("Ozeias" e "Ozéias" contam como o mesmo artista), incluindo arquivos MP3 idênticos com nomes diferentes;
+  - **Mesmo título (qualquer artista)**, para encontrar outras versões e intérpretes.
+- Cada cópia mostra duração, tamanho do arquivo, reproduções, quem enviou e quando, se tem capa e letra, e se está pendente ou privada, para ajudar a decidir qual manter.
+- Opções **Play**, **Baixar** e **Excluir** em cada cópia. O **Play** toca no player principal, com barra de progresso, e as cópias do grupo entram na fila para comparar uma com a outra usando **Próxima** e **Anterior**.
+
+### Correções
+- Ao excluir uma música, o arquivo MP3 só é apagado do servidor quando nenhuma outra música o usa (antes, excluir uma cópia podia apagar o arquivo da outra).
+
 ## 1.0.2 — 12/12/2026
 
 ### Administração

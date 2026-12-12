@@ -84,6 +84,83 @@ route('admin_media_list', function (): void {
     ]);
 }, ['admin' => true]);
 
+/** Texto comparável: sem acentos, maiúsculas, pontuação e espaços repetidos ("Ozéias" = "Ozeias"). */
+function dup_key(string $s): string
+{
+    $s = Normalizer::normalize(mb_strtolower(trim($s)), Normalizer::FORM_D) ?: mb_strtolower(trim($s));
+    $s = preg_replace('/\p{Mn}+/u', '', $s) ?? $s;
+    return trim(preg_replace('/[^a-z0-9]+/', ' ', $s) ?? $s);
+}
+
+/**
+ * Músicas duplicadas, em grupos.
+ *  mode=artist (padrão): mesmo título e mesmo artista, ou arquivo MP3 idêntico.
+ *  mode=title: mesmo título, de qualquer artista (pode ser outra versão/intérprete).
+ */
+route('admin_duplicates', function (): void {
+    $mode = query_str('mode', 'artist', 10) === 'title' ? 'title' : 'artist';
+    $rows = q_all(str_replace('FROM songs s', ', s.filepath, u.username, u.full_name FROM songs s', track_select_sql()) . ' ORDER BY s.uploaded_at ASC, s.id ASC', [Ctx::$userId]);
+
+    $info = [];
+    $groups = [];   // chave => [ids]
+    $reasons = [];  // chave => motivo
+    $bySize = [];
+    foreach ($rows as $r) {
+        $id = (int)$r['id'];
+        $file = resolve_media_path((string)$r['filepath']);
+        $size = $file ? (int)@filesize($file) : 0;
+        $info[$id] = ['row' => $r, 'file' => $file, 'size' => $size];
+        $key = $mode === 'title' ? 't:' . dup_key((string)$r['title']) : 'ta:' . dup_key((string)$r['title']) . '|' . dup_key((string)$r['artist']);
+        $groups[$key][] = $id;
+        $reasons[$key] = $mode === 'title' ? 'Mesmo título' : 'Mesmo título e artista';
+        if ($size > 0) {
+            $bySize[$size][] = $id;
+        }
+    }
+    // Arquivos idênticos (mesmo conteúdo), mesmo com nomes diferentes: compara só os de mesmo tamanho.
+    if ($mode === 'artist') {
+        foreach ($bySize as $ids) {
+            if (count($ids) < 2) continue;
+            $byHash = [];
+            foreach ($ids as $id) {
+                if ($h = @md5_file($info[$id]['file'])) $byHash[$h][] = $id;
+            }
+            foreach ($byHash as $h => $same) {
+                if (count($same) < 2) continue;
+                // Junta ao grupo de título/artista se já existir um; senão cria o grupo do arquivo.
+                $key = null;
+                foreach ($groups as $k => $g) {
+                    if (count($g) > 1 && array_intersect($g, $same)) { $key = $k; break; }
+                }
+                $key ??= "f:$h";
+                $groups[$key] = array_values(array_unique(array_merge($groups[$key] ?? [], $same)));
+                $reasons[$key] = isset($reasons[$key]) && !str_starts_with($key, 'f:') ? $reasons[$key] . ' • arquivo idêntico' : 'Arquivo MP3 idêntico';
+                foreach ($groups as $k => $g) {
+                    if ($k !== $key && count($g) === 1 && in_array($g[0], $same, true)) unset($groups[$k]);
+                }
+            }
+        }
+    }
+
+    $out = [];
+    foreach ($groups as $key => $ids) {
+        $ids = array_values(array_unique($ids));
+        if (count($ids) < 2) continue;
+        $tracks = array_map(static function (int $id) use ($info) {
+            $r = $info[$id]['row'];
+            return format_track($r) + [
+                'size_bytes' => $info[$id]['size'],
+                'missing'    => !$info[$id]['file'],
+                'uploader'   => $r['full_name'] ?: ($r['username'] ?: null),
+            ];
+        }, $ids);
+        $first = $tracks[0];
+        $out[] = ['key' => $key, 'reason' => $reasons[$key], 'title' => $first['titulo'], 'artist' => $mode === 'title' ? null : $first['artista'], 'tracks' => $tracks];
+    }
+    usort($out, static fn($a, $b) => strnatcasecmp((string)$a['title'], (string)$b['title']));
+    ok(['mode' => $mode, 'groups' => $out, 'total_songs' => count($rows)]);
+}, ['admin' => true]);
+
 route('get_dashboard_stats', fn() => ok(q_all('SELECT u.id AS user_id, u.username, COUNT(s.id) AS song_count FROM users u LEFT JOIN songs s ON s.user_id = u.id GROUP BY u.id ORDER BY song_count DESC')), ['admin' => true]);
 
 route('get_all_users', function (): void {

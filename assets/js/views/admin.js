@@ -381,6 +381,7 @@ import { sheet, toast, toastError, confirmDialog, promptDialog, busy as busyBtn 
 import { player } from '../player/player.js';
 import { downloadTrack } from '../ui/actions.js';
 import { mediaPanel } from './admin-media.js';
+import { duplicatesPanel } from './admin-duplicates.js';
 
 const VIS = { 0: ['Pendente', 'warn'], 1: ['Pública', 'ok'], 2: ['Privada', 'bad'] };
 
@@ -461,6 +462,7 @@ export default {
       if (pend) pend.textContent = data.totals.pending ? ` (${data.totals.pending})` : '';
       bkCleanup?.(); bkCleanup = null;
       if (tab === 'backup') { body.innerHTML = '<div data-bk></div>'; bkCleanup = backupPanel(body.querySelector('[data-bk]')); return; }
+      if (tab === 'dups') { preview?.audio.pause(); body.innerHTML = '<div data-dups></div>'; bkCleanup = duplicatesPanel(body.querySelector('[data-dups]')); return; }
       if (tab === 'media') { body.innerHTML = '<div data-media></div>'; bkCleanup = mediaPanel(body.querySelector('[data-media]')); return; }
       body.innerHTML = String(tab === 'overview' ? overview() : tab === 'songs' ? songs() : users());
     };
@@ -473,6 +475,7 @@ export default {
           <button type="button" role="tab" data-tab="songs">Aprovações<span data-pending></span></button>
           <button type="button" role="tab" data-tab="users">Usuários</button>
           <button type="button" role="tab" data-tab="media">Capas e Letras</button>
+          <button type="button" role="tab" data-tab="dups">Duplicadas</button>
           <button type="button" role="tab" data-tab="backup">Backup</button>
         </div>
       </header>
