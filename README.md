@@ -4,17 +4,17 @@ Tenha seu próprio tocador de MP3 através do navegador no mesmo estilo do spoti
 
 ## Principais funcionalidades
 
-- Reprodução contínua e offline: reprodução em segundo plano com controles na tela de bloqueio, armazenamento local de faixas e letras, troca antecipada de faixas e diagnóstico de reprodução.
-- Áudio e experiência: equalização de 5 bandas, normalização baseada em LUFS, remoção de silêncios iniciais/finais, crossfade e aleatório inteligente.
-- Biblioteca e organização: busca tolerante a erros (incluindo letras), índice A–Z, filtros, categorias, playlists ordenáveis e listas inteligentes (Mais tocadas, Adicionadas recentemente e Favoritas).
-- Louvor e oração: Modo Culto em tela cheia com rolagem automática, Orar juntos por sala/código, temporizador com histórico e metas, Modo Carro e cartões de trechos de letras.
-- Envio, YouTube e administração: envio em lote com conversão para MP3, fila de importação do YouTube, busca de capas, instalador (`install.php`), backup/restauração de banco e arquivos e painel administrativo.
+- **Reprodução contínua e offline:** reprodução em segundo plano com controles na tela de bloqueio, armazenamento local de faixas e letras, troca antecipada de faixas e diagnóstico de reprodução.
+- **Áudio e experiência:** equalização de 5 bandas, normalização baseada em LUFS, remoção de silêncios iniciais/finais, crossfade e aleatório inteligente.
+- **Biblioteca e organização:** busca tolerante a erros (incluindo letras), índice A–Z, filtros, categorias, playlists ordenáveis e listas inteligentes (Mais tocadas, Adicionadas recentemente e Favoritas).
+- **Louvor e oração:** Modo Culto em tela cheia com rolagem automática, Orar juntos por sala/código, temporizador com histórico e metas, Modo Carro e cartões de trechos de letras.
+- **Envio, YouTube e administração:** envio em lote com conversão para MP3, fila de importação do YouTube, busca de capas, instalador (`install.php`), backup/restauração de banco e arquivos e painel administrativo.
 
 ## Documentação e histórico
 
-- API: consulte `API.md na pasta docs` para detalhes de autenticação (sessão/CSRF e token `Bearer`), envelope JSON e endpoints.
-- Histórico de versões: consulte `CHANGELOG.md na pasta docs` para acompanhar as novidades e correções.
+- **API:** consulte [docs/API.md](docs/API.md) para detalhes de autenticação (sessão/CSRF e token Bearer), envelope JSON e endpoints.
+- **Histórico de versões:** consulte [docs/CHANGELOG.md](docs/CHANGELOG.md) para acompanhar as novidades e correções.
 
 ## Desenvolvido por
 
-Borges Tecnologias.
+**Borges Tecnologias.**

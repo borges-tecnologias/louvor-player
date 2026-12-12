@@ -1,4 +1,4 @@
-Louvor Player — versão 1.0.1 • Borges Tecnologias
+Louvor Player — versão 1.0.2 • Borges Tecnologias
 
 INSTALAÇÃO NOVA
   1. Envie o conteúdo desta pasta para o servidor (raiz do site ou uma subpasta).

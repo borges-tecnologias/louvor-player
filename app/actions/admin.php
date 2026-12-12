@@ -70,6 +70,20 @@ route('admin_dashboard', function (): void {
     ]);
 }, ['admin' => true]);
 
+/** Capas e Letras: todas as músicas (inclusive pendentes e privadas), com a situação de capa e letra. */
+route('admin_media_list', function (): void {
+    $rows = q_all(track_select_sql() . ' ORDER BY s.artist ASC, s.title ASC, s.id ASC', [Ctx::$userId]);
+    $tracks = array_map('format_track', $rows);
+    ok([
+        'tracks' => $tracks,
+        'totals' => [
+            'all'       => count($tracks),
+            'no_cover'  => count(array_filter($tracks, static fn($t) => !$t['cover_art'])),
+            'no_lyrics' => count(array_filter($tracks, static fn($t) => !$t['tem_letra'])),
+        ],
+    ]);
+}, ['admin' => true]);
+
 route('get_dashboard_stats', fn() => ok(q_all('SELECT u.id AS user_id, u.username, COUNT(s.id) AS song_count FROM users u LEFT JOIN songs s ON s.user_id = u.id GROUP BY u.id ORDER BY song_count DESC')), ['admin' => true]);
 
 route('get_all_users', function (): void {

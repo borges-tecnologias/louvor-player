@@ -2,6 +2,16 @@
 
 Todas as mudanças importantes do Louvor Player ficam registradas aqui.
 
+## 1.0.2 — 12/12/2026
+
+### Administração
+- Nova aba **Capas e Letras**, com todas as músicas (inclusive pendentes e privadas) e filtros **Sem capa** e **Sem letra**, além de busca por título, artista ou álbum.
+- Busca automática de capas (Apple Music e Deezer) para as músicas sem capa, pedindo confirmação de cada sugestão: confirmar, escolher outra na lista, procurar no Google Imagens ou enviar uma imagem.
+- Opção de confirmar todas as capas sugeridas de uma vez.
+- Capa de cada música: escolher entre as encontradas, procurar no Google Imagens, enviar ou colar uma imagem (Ctrl+V) e remover a capa.
+- Letra de cada música: editar e salvar direto na lista, com **Buscar letra no Google**.
+- Zoom nas capas: ao passar o mouse a capa é ampliada, e ao clicar ou tocar ela abre em tela cheia para conferir.
+
 ## 1.0.1 — 11/12/2026
 
 ### Correções

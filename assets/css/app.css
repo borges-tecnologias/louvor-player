@@ -1050,3 +1050,50 @@
   .lib-buttons { flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
   @media (max-width: 400px) { .lib-buttons .btn { padding: 0 12px; } }
 }
+@layer components {
+  /* Administração → Capas e Letras */
+  .media-tools { display: grid; gap: 12px; margin-bottom: 14px; }
+  .media-tools .seg { justify-self: start; max-width: 100%; overflow-x: auto; }
+  .media-search { max-width: 520px; }
+  .media-hint { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin-bottom: 10px; }
+  .media-progress { display: grid; gap: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .media-bar { height: 6px; border-radius: 3px; background: oklch(1 0 0 / .07); overflow: hidden; }
+  .media-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  .media-list .track { cursor: default; content-visibility: visible; grid-template-columns: 48px minmax(0, 1fr) auto; row-gap: 10px; }
+  .media-row .media-art .art { width: 48px; border-radius: 8px; }
+  .media-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .media-tags .pill { padding: 1px 8px; font-size: 11px; gap: 4px; }
+  .media-actions { gap: 6px !important; }
+  .media-actions .btn { gap: 6px; }
+  @media (max-width: 560px) { .media-actions .btn span { display: none; } .media-actions .btn { padding: 0 10px; } }
+  .media-row.has-sugg { background: color-mix(in oklch, var(--accent) 7%, transparent); }
+  .sugg { grid-column: 1 / -1; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-md); border: 1px solid color-mix(in oklch, var(--accent) 35%, transparent); background: var(--surface); }
+  .sugg img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; background: var(--surface-2); }
+  .sugg-txt { min-width: 0; display: grid; gap: 2px; }
+  .sugg-txt small { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sugg-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sugg-btns .btn { gap: 6px; }
+  @media (min-width: 760px) { .sugg { grid-template-columns: 72px minmax(0, 1fr) auto; } .sugg-btns { grid-column: auto; justify-content: flex-end; } }
+  .media-cover-head { display: flex; gap: 12px; align-items: center; }
+  .media-cover-head .art { width: 56px; border-radius: 8px; flex: none; }
+  .media-cover-head div { display: grid; min-width: 0; }
+  .sheet.is-busy .sheet-body { opacity: .5; pointer-events: none; }
+}
+@layer components {
+  /* Capas e Letras: ampliar a capa (passar o mouse) e ver em tela cheia (clique) */
+  .media-art, .sugg-img { position: relative; z-index: 1; }
+  .media-art.can-zoom, .sugg-img { cursor: zoom-in; }
+  .sugg-img { padding: 0; border: 0; background: none; border-radius: 8px; display: block; }
+  .media-art .art, .sugg-img img { transition: transform .18s var(--ease), box-shadow .18s; transform-origin: left center; }
+  @media (hover: hover) and (pointer: fine) {
+    .media-art.can-zoom:hover, .sugg-img:hover { z-index: 20; }
+    .media-art.can-zoom:hover .art { transform: scale(4.2); box-shadow: 0 18px 50px rgb(0 0 0 / .6); }
+    .sugg-img:hover img { transform: scale(3); box-shadow: 0 18px 50px rgb(0 0 0 / .6); }
+  }
+  .zoom-view { margin: auto; padding: 0; border: 0; background: none; max-width: 100vw; max-height: 100dvh; overflow: visible; cursor: zoom-out; }
+  .zoom-view::backdrop { background: rgb(0 0 0 / .82); backdrop-filter: blur(4px); }
+  .zoom-view figure { margin: 0; display: grid; gap: 10px; justify-items: center; }
+  .zoom-view img { width: min(86vw, 78dvh, 720px); aspect-ratio: 1; object-fit: cover; border-radius: 14px; box-shadow: 0 30px 80px rgb(0 0 0 / .6); background: var(--surface); }
+  .zoom-view figcaption { color: #fff; font-size: 14px; text-align: center; max-width: 86vw; }
+  .zoom-view .icon-btn { position: fixed; top: calc(env(safe-area-inset-top) + 12px); right: 12px; color: #fff; background: rgb(0 0 0 / .45); }
+}

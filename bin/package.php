@@ -14,7 +14,7 @@ passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(APP_ROOT . '/bin/buil
 $exclude = static function (string $rel): bool {
     $top = explode('/', $rel)[0];
     return in_array($top, ['storage', 'temp', 'uploads', '.git', 'node_modules'], true)
-        || in_array($rel, ['config/bd.php', 'config/backup.php', 'config/youtube-cookies.php', '.user.ini', 'install.lock'], true)
+        || in_array($rel, ['config/bd.php', 'config/backup.php', 'config/youtube-cookies.php', '.user.ini', 'install.lock', 'uninstall.php'], true)
         || str_ends_with($rel, '.part') || str_ends_with($rel, '.log') || str_ends_with($rel, '.zip')
         || basename($rel) === '.DS_Store';
 };
