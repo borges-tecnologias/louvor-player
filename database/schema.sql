@@ -1,4 +1,4 @@
--- Louvor Player — esquema para instalação limpa (versão 1.0.5)
+-- Louvor Player — esquema para instalação limpa (versão 1.0.6)
 -- Compatível com MySQL 5.7+/8.x e MariaDB 10.3+. Gerado por bin/build-schema.php — não edite à mão.
 
 SET NAMES utf8mb4;

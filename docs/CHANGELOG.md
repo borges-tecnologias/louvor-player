@@ -2,6 +2,16 @@
 
 Todas as mudanças importantes do Louvor Player ficam registradas aqui.
 
+## 1.0.6 — 12/12/2026
+
+### Compartilhar trecho da letra
+- Novos formatos de imagem: **Stories** (9:16, para Status do WhatsApp e Stories do Instagram), **Retrato** (4:5), **Quadrado** (1:1) e **Paisagem** (16:9).
+- Mais fundos: **capa da música desfocada**, cores da capa e 16 temas (Noite, Dourado, Real, Oceano, Floresta, Vinho, Pôr do sol, Fogo, Grafite, Aurora, Céu, Lavanda, Rosa, Menta, Papel e Branco), além de **cores próprias** em degradê, com a cor do texto ajustada automaticamente para ficar legível.
+- Efeitos que podem ser combinados: **Luzes**, **Raios de luz**, **Estrelas**, **Ondas**, **Brilho no texto**, **Granulado**, **Vinheta** e **Moldura**.
+- Opções de texto: fontes Clássica, Itálica, Moderna e Leve, alinhamento à esquerda ou centralizado, tamanho do texto (70% a 140%), aspas decorativas e capa da música no rodapé.
+- Agora é possível escolher até 8 linhas da letra.
+- As últimas escolhas ficam salvas para a próxima vez, com o botão **Restaurar padrão**.
+
 ## 1.0.5 — 12/12/2026
 
 ### Administração

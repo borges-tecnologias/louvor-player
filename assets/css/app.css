@@ -1149,3 +1149,36 @@
   .up-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .up-box .bk-result { grid-column: auto; }
 }
+@layer components {
+  /* Compartilhar trecho da letra */
+  .sc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  .sc-preview { position: sticky; top: 0; order: 2; }
+  .sc-preview canvas { width: auto; height: auto; max-width: 100%; max-height: 62dvh; border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+  .sc-side { order: 1; display: grid; gap: 12px; min-width: 0; }
+  .sc-tip { margin: 0; }
+  .sc-lines { font-size: 17px; padding: 0; max-height: 30dvh; overflow: auto; }
+  .sc-opts { display: grid; gap: 14px; }
+  .sc-group { display: grid; gap: 8px; }
+  .sc-group > b { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .sc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sc-row .chip { margin: 0; }
+  .sc-fmt { gap: 6px; }
+  .sc-fmt small { color: var(--muted); font-size: 11px; }
+  .sc-ratio { display: inline-block; height: 16px; max-width: 26px; border: 2px solid currentColor; border-radius: 3px; opacity: .8; }
+  .sc-swatches { gap: 8px; }
+  .sc-sw { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer; display: grid; place-items: center; color: #fff; transition: transform .15s var(--ease), box-shadow .15s; }
+  .sc-sw:hover { transform: scale(1.08); }
+  .sc-sw.is-active { box-shadow: 0 0 0 2px var(--bg, #000), 0 0 0 4px var(--accent); border-color: transparent; }
+  .sc-custom .i { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
+  .sc-colors label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+  .sc-colors input[type="color"] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+  .sc-range { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); }
+  .sc-range input { flex: 1; accent-color: var(--accent); }
+  .sc-range span { min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) {
+    .sc-grid { grid-template-columns: 1fr; }
+    .sc-preview { position: static; order: 0; }
+    .sc-preview canvas { max-height: 46dvh; }
+    .sc-lines { max-height: 26dvh; }
+  }
+}
