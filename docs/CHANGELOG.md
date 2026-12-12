@@ -2,6 +2,16 @@
 
 Todas as mudanças importantes do Louvor Player ficam registradas aqui.
 
+## 1.0.5 — 12/12/2026
+
+### Administração
+- Nova aba **Atualizar**, que mostra a versão instalada do Louvor Player, a versão do PHP e do banco de dados, e permite selecionar no computador o pacote `louvor-player-x.x.x.zip` (ou arrastar o arquivo) para atualizar o player pelo próprio painel.
+- O pacote é conferido antes de qualquer alteração: arquivos que não são pacotes do Louvor Player, backups e ZIPs corrompidos são recusados.
+- Antes de atualizar são exibidas a versão do pacote, comparada com a instalada (**versão mais nova**, **mesma versão** ou **versão anterior**), e as novidades do changelog desde a versão instalada.
+- Opção de fazer um backup completo automático antes de atualizar (marcada por padrão).
+- A atualização mostra o andamento, substitui apenas os arquivos do player e atualiza o banco de dados quando a versão nova precisar. Músicas, capas, letras, playlists, usuários, configurações e backups são mantidos.
+- Se o servidor não permitir gravar os arquivos, nada é alterado e é exibido o comando para corrigir as permissões.
+
 ## 1.0.4 — 12/12/2026
 
 ### Administração

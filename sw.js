@@ -7,7 +7,7 @@
  *  • API     : últimas respostas de leitura da API (abrir o app sem internet)
  *  • IMG     : capas e avatares
  */
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 const PINNED = 'mp3-player-audio-v1';
 const AUTO = 'mp3-player-audio-auto-v1';
 const SHELL = `ibmp3-shell-${VERSION}`;

@@ -424,3 +424,121 @@ route('backup_fix_permissions', function (): void {
     $where = str_contains($dir, '/uploads/') ? 'uploads/' : 'storage/';
     ok(['fixed' => $fixed, 'location' => $where], 'Permissões corrigidas. A pasta de backups está pronta (' . $where . ').');
 }, ['admin' => true, 'methods' => ['POST']]);
+
+/* --- Atualizar (enviar pacote louvor-player-x.x.x.zip) ------------------------ */
+function update_busy(): bool
+{
+    return backup_running() || (restore_state()['status'] ?? '') === 'running' || (update_state()['status'] ?? '') === 'running';
+}
+
+route('update_info', function (): void {
+    $s = update_state();
+    // O processo da atualização roda pelo terminal; o cache de código do PHP do site é limpo aqui.
+    if (($s['status'] ?? '') === 'done' && empty($s['opcache_cleared'])) {
+        if (function_exists('opcache_reset')) @opcache_reset();
+        $s['opcache_cleared'] = true;
+        update_write($s);
+    }
+    if (($s['status'] ?? '') === 'ready' && !is_file(update_zip_path())) {
+        $s = null;
+    }
+    $dbVersion = (string)q_val('SELECT VERSION()');
+    ok([
+        'current'    => APP_VERSION,
+        'php'        => PHP_VERSION,
+        'db'         => preg_replace('/-.*$/', '', $dbVersion) . (stripos($dbVersion, 'mariadb') !== false ? ' (MariaDB)' : ' (MySQL)'),
+        'server'     => php_uname('s') . ' • usuário do PHP: ' . php_run_user(),
+        'zip'        => class_exists('ZipArchive'),
+        'exec'       => function_exists('exec'),
+        'busy'       => update_busy() && ($s['status'] ?? '') !== 'running',
+        'chunk_size' => min(8 * 1048576, max(1048576, (int)(min(ini_bytes('upload_max_filesize'), ini_bytes('post_max_size')) * 0.8))),
+        'state'      => update_public($s),
+    ]);
+}, ['admin' => true]);
+
+/** Envio do pacote em partes (contorna o limite de upload do servidor). */
+route('update_upload', function (): void {
+    if ((update_state()['status'] ?? '') === 'running') {
+        fail('Já existe uma atualização em andamento.', 409);
+    }
+    $uid = preg_replace('/[^a-f0-9]/', '', input_str('upload_id', '', null, 32));
+    $offset = (int)input('offset', 0);
+    $final = filter_var(input('final', false), FILTER_VALIDATE_BOOLEAN);
+    if (strlen($uid) !== 32) {
+        fail('Envio inválido.', 422);
+    }
+    $part = backup_dir() . "/.update-$uid.part";
+    $have = is_file($part) ? filesize($part) : 0;
+    if ($offset !== $have) {
+        fail('Parte fora de ordem; reenvie a partir de ' . $have . ' bytes.', 409, ['offset' => $have]);
+    }
+    $chunk = $_FILES['chunk']['tmp_name'] ?? '';
+    if ($chunk === '' || !is_uploaded_file($chunk)) {
+        fail('Parte do arquivo não recebida.', 422);
+    }
+    if ($have + filesize($chunk) > 200 * 1048576) {
+        @unlink($part);
+        fail('Arquivo grande demais para ser um pacote do Louvor Player.', 422);
+    }
+    file_put_contents($part, file_get_contents($chunk), FILE_APPEND | LOCK_EX);
+    if (!$final) {
+        ok(['offset' => filesize($part)]);
+    }
+    try {
+        $pkg = update_inspect($part);
+    } catch (RuntimeException $e) {
+        @unlink($part);
+        fail($e->getMessage(), 422);
+    }
+    rename($part, update_zip_path());
+    $me = user_row(Ctx::realUserId());
+    $name = mb_substr(basename(input_str('name', 'pacote.zip', null, 200)), 0, 120);
+    $blocked = update_blocked($pkg['files']);
+    update_write([
+        'status' => 'ready', 'version' => $pkg['version'], 'name' => $name, 'size' => filesize(update_zip_path()),
+        'files_count' => count($pkg['files']), 'changelog' => $pkg['changelog'],
+        'uploaded_at' => date('c'), 'by' => Ctx::realUserId(), 'by_name' => $me['full_name'] ?? $me['username'] ?? null,
+        'blocked' => $blocked, 'command' => $blocked ? permission_fix_command() : null,
+    ]);
+    ok(update_public(update_state()), "Pacote da versão {$pkg['version']} recebido. Confira as informações e clique em Atualizar agora.");
+}, ['admin' => true, 'methods' => ['POST']]);
+
+route('update_apply', function (): void {
+    $s = update_state();
+    if (($s['status'] ?? '') !== 'ready' || !is_file(update_zip_path())) {
+        fail('Envie o pacote de atualização primeiro.', 409);
+    }
+    if (update_busy()) {
+        fail('Existe um backup, restauração ou atualização em andamento. Aguarde terminar.', 409);
+    }
+    if (!function_exists('exec')) {
+        fail('O servidor não permite iniciar tarefas em segundo plano (exec desativado).', 503);
+    }
+    try {
+        $pkg = update_inspect(update_zip_path());
+    } catch (RuntimeException $e) {
+        fail($e->getMessage(), 422);
+    }
+    if ($blocked = update_blocked($pkg['files'])) {
+        update_write(['blocked' => $blocked, 'command' => permission_fix_command()] + $s);
+        fail('Sem permissão para gravar: ' . implode(', ', $blocked) . '. Rode o comando no Terminal do seu sistema e tente de novo.', 500,
+            ['permission' => true, 'command' => permission_fix_command(), 'user' => php_run_user()]);
+    }
+    $me = user_row(Ctx::realUserId());
+    update_write(['status' => 'running', 'percent' => 0, 'step' => 'Iniciando...', 'started_at' => date('c'),
+        'with_backup' => filter_var(input('backup', true), FILTER_VALIDATE_BOOLEAN), 'blocked' => [], 'command' => null,
+        'by' => Ctx::realUserId(), 'by_name' => $me['full_name'] ?? $me['username'] ?? null] + $s);
+    exec('nohup ' . escapeshellarg(php_cli_path()) . ' ' . escapeshellarg(APP_ROOT . '/bin/update.php')
+        . ' > ' . escapeshellarg(backup_dir() . '/.update.log') . ' 2>&1 &');
+    ok(update_public(update_state()), 'Atualização iniciada.');
+}, ['admin' => true, 'methods' => ['POST']]);
+
+route('update_cancel', function (): void {
+    $s = update_state();
+    if (($s['status'] ?? '') === 'running') {
+        fail('A atualização já está em andamento.', 409);
+    }
+    @unlink(update_zip_path());
+    @unlink(update_state_path());
+    ok(null, ($s['status'] ?? '') === 'ready' ? 'Pacote descartado.' : 'Pronto.');
+}, ['admin' => true, 'methods' => ['POST']]);

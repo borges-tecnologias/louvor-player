@@ -1122,3 +1122,30 @@
 @layer components {
   .bk-title .bk-ver { display: inline-flex; align-items: center; gap: 4px; }
 }
+@layer components {
+  /* Administração → Atualizar */
+  .up-box { padding: 16px 18px; margin-bottom: 14px; display: grid; gap: 12px; }
+  .up-cur { display: flex; align-items: center; gap: 12px; }
+  .up-cur-ico, .up-pkg-ico { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+  .up-cur > div:last-child { display: grid; }
+  .up-cur-ver { font-size: 18px; }
+  .up-box .bk-meta { margin-top: 0; }
+  .up-h { font-size: 16px; }
+  .up-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--text-2); font-size: 14px; }
+  .up-drop { padding: 26px 18px; }
+  .up-drop small { color: var(--muted); }
+  .up-note { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; }
+  .up-box code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(--surface-2); }
+  .up-pkg { display: flex; gap: 12px; align-items: center; }
+  .up-pkg > div:last-child { display: grid; gap: 2px; min-width: 0; }
+  .up-warn { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+  .up-log { display: grid; gap: 10px; max-height: 340px; overflow: auto; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+  .up-log-ver h4 { font-size: 14.5px; margin-bottom: 4px; }
+  .up-log-ver h5 { font-size: 13px; margin: 8px 0 2px; color: var(--text-2); }
+  .up-log-ver ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13px; color: var(--text-2); }
+  .up-log-ver p { font-size: 13px; color: var(--text-2); }
+  .up-check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+  .up-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .up-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .up-box .bk-result { grid-column: auto; }
+}
