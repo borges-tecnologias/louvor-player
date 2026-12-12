@@ -195,8 +195,62 @@ function backup_prune(): int
 }
 
 /** Formato público (sem caminhos internos). */
+/**
+ * Versão do Louvor Player contida no ZIP: _backup/versao.txt (backups novos)
+ * ou APP_VERSION do app/bootstrap.php guardado dentro do backup (backups antigos e enviados).
+ */
+function backup_zip_version(string $zipFile): ?string
+{
+    if (!class_exists('ZipArchive') || !is_file($zipFile)) {
+        return null;
+    }
+    $zip = new ZipArchive();
+    if ($zip->open($zipFile) !== true) {
+        return null;
+    }
+    $v = null;
+    $txt = $zip->getFromName('_backup/versao.txt');
+    if (is_string($txt) && preg_match('/\d+\.\d+\.\d+[\w.-]*/', $txt, $mm)) {
+        $v = $mm[0];
+    } else {
+        $boot = $zip->getFromName('app/bootstrap.php');
+        if (is_string($boot) && preg_match("/define\(\s*'APP_VERSION'\s*,\s*'([^']+)'/", $boot, $mm)) {
+            $v = $mm[1];
+        }
+    }
+    $zip->close();
+    return $v;
+}
+
+/**
+ * Antes do lançamento da 1.0.0 o player era numerado 3.x (a reescrita foi a "3.0.0").
+ * Esses backups são de antes da 1.0.0, então contam como versão anterior.
+ */
+function backup_version_legacy(?string $v): bool
+{
+    return $v !== null && version_compare($v, '2', '>=') && version_compare(APP_VERSION, '2', '<');
+}
+
+function backup_version_cmp(?string $v): ?int
+{
+    return $v === null ? null : (backup_version_legacy($v) ? -1 : version_compare($v, APP_VERSION));
+}
+
+/** Garante que o meta tenha a versão (descobre uma vez no ZIP e grava no .json). */
+function backup_ensure_version(array $m): array
+{
+    if (array_key_exists('version', $m) || ($m['status'] ?? '') !== 'done') {
+        return $m;
+    }
+    $m['version'] = backup_zip_version(backup_zip_path($m['id']));
+    backup_write($m);
+    return $m;
+}
+
 function backup_public(array $m): array
 {
+    $m = backup_ensure_version($m);
+    $v = $m['version'] ?? null;
     return [
         'id'          => $m['id'],
         'status'      => $m['status'],
@@ -215,6 +269,9 @@ function backup_public(array $m): array
         'error'       => $m['error'] ?? null,
         'origin'      => $m['origin'] ?? null,
         'auto'        => !empty($m['auto']),
+        'version'     => $v,
+        'version_cmp' => backup_version_cmp($v), // -1 anterior, 0 mesma, 1 mais nova
+        'version_old' => backup_version_legacy($v),
         'filename'    => 'backup-louvor-' . date('Y-m-d_Hi', strtotime($m['created_at'])) . '.zip',
     ];
 }

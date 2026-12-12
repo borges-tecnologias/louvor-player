@@ -85,8 +85,9 @@ try {
         }
     }
     $zip->addFile($sql, '_backup/banco-de-dados.sql');
+    $zip->addFromString('_backup/versao.txt', APP_VERSION . "\r\n");
     $zip->addFromString('_backup/LEIA-ME.txt', implode("\r\n", [
-        'Backup do Louvor Player',
+        'Backup do Louvor Player ' . APP_VERSION,
         'Criado em: ' . date('d/m/Y H:i:s', strtotime($meta['created_at'])) . ' por ' . ($meta['created_by_name'] ?? '?'),
         $meta['note'] ? 'Descrição: ' . $meta['note'] : '',
         '',

@@ -80,7 +80,7 @@ function backupPanel(el) {
     const bk = info.backups.find((x) => x.id === id);
     const typed = await promptDialog({
       title: 'Restaurar backup',
-      label: `Isto SUBSTITUI todos os arquivos (músicas, capas, código) e o banco de dados pelo backup de ${fmtWhen(bk.created_at)}. Antes, uma cópia do estado atual é salva automaticamente. Para confirmar, digite RESTAURAR:`,
+      label: `Isto SUBSTITUI todos os arquivos (músicas, capas, código) e o banco de dados pelo backup de ${fmtWhen(bk.created_at)}.${bk.version && bk.version_cmp !== 0 ? ` Atenção: o backup é da versão ${bk.version} e a instalada é a ${document.documentElement.dataset.version}; o player voltará a ser ${bk.version_old ? 'a versão de antes da 1.0.0' : bk.version_cmp < 0 ? 'a versão anterior' : 'a versão mais nova'}.` : ''} Antes, uma cópia do estado atual é salva automaticamente. Para confirmar, digite RESTAURAR:`,
       placeholder: 'RESTAURAR',
       ok: 'Restaurar agora',
     });
@@ -136,12 +136,23 @@ function backupPanel(el) {
   };
   el.addEventListener('change', (e) => { if (e.target.matches('[data-bk-upload]') && e.target.files[0]) { sendFile(e.target.files[0]); e.target.value = ''; } });
 
+  // Versão do Louvor Player guardada no backup, comparada com a instalada.
+  const appVer = document.documentElement.dataset.version;
+  const verBadge = (b) => {
+    if (!b.version) return b.status === 'done' ? html`<span class="pill" title="Não foi possível identificar a versão deste backup">Versão desconhecida</span>` : '';
+    const [cls, txt, tip] = b.version_old ? ['warn', 'anterior à 1.0.0', `Backup de antes do lançamento da 1.0.0 (numeração antiga ${b.version}); a instalada é a ${appVer}`]
+      : b.version_cmp < 0 ? ['warn', 'versão anterior', `Backup de uma versão anterior à instalada (${appVer})`]
+      : b.version_cmp > 0 ? ['bad', 'versão mais nova', `Backup de uma versão mais nova que a instalada (${appVer})`]
+      : ['ok', 'mesma versão', `Mesma versão instalada (${appVer})`];
+    return html`<span class="pill ${cls} bk-ver" title="${tip}">${icon('info', 'xs')}v${b.version} • ${txt}</span>`;
+  };
+
   const card = (b, i) => {
     const err = b.status === 'error';
     return html`<article class="bk-card ${err ? 'is-error' : ''} ${i === 0 && !err ? 'is-latest' : ''}" data-bk-id="${b.id}">
       <div class="bk-ico">${icon(err ? 'error' : 'folder-zip')}</div>
       <div class="bk-main">
-        <div class="bk-title"><b>${fmtWhen(b.created_at)}</b>${i === 0 && !err ? html`<span class="pill ok">Mais recente</span>` : ''}${err ? html`<span class="pill bad">Falhou</span>` : ''}</div>
+        <div class="bk-title"><b>${fmtWhen(b.created_at)}</b>${err ? '' : verBadge(b)}${i === 0 && !err ? html`<span class="pill ok">Mais recente</span>` : ''}${err ? html`<span class="pill bad">Falhou</span>` : ''}</div>
         <p class="bk-desc">${b.note || (err ? b.error : 'Backup completo: arquivos do player e banco de dados.')}</p>
         ${err && b.note ? html`<p class="bk-desc" style="color:var(--danger)">${b.error}</p>` : ''}
         <div class="bk-meta">

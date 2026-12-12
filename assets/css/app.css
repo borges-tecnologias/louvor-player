@@ -1119,3 +1119,6 @@
     .dup-actions { grid-column: 1 / -1; justify-content: flex-end; }
   }
 }
+@layer components {
+  .bk-title .bk-ver { display: inline-flex; align-items: center; gap: 4px; }
+}

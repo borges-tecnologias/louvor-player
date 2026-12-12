@@ -2,6 +2,14 @@
 
 Todas as mudanças importantes do Louvor Player ficam registradas aqui.
 
+## 1.0.4 — 12/12/2026
+
+### Administração
+- A lista de **Backup** mostra a versão do Louvor Player contida em cada backup, comparada com a versão instalada: **mesma versão**, **versão anterior** ou **versão mais nova**.
+- A versão dos backups que já existiam é identificada automaticamente a partir do conteúdo do próprio backup, sem precisar refazê-los. Backups enviados do computador também mostram a versão.
+- Os backups novos registram a versão em `_backup/versao.txt` e no `LEIA-ME.txt`.
+- Ao restaurar um backup de outra versão, a confirmação avisa qual versão o player voltará a ter.
+
 ## 1.0.3 — 12/12/2026
 
 ### Administração

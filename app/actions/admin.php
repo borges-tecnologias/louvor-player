@@ -296,6 +296,7 @@ route('backup_create', function (): void {
         'note' => mb_substr(trim(input_str('note', '', null, 200)), 0, 200),
         'created_at' => date('c'), 'created_by' => Ctx::realUserId(),
         'created_by_name' => $me['full_name'] ?? $me['username'] ?? null,
+        'version' => APP_VERSION,
     ];
     backup_write($meta);
     $log = backup_dir() . "/.$id.log";
@@ -392,7 +393,8 @@ route('backup_upload', function (): void {
     $name = mb_substr(basename(input_str('name', 'backup.zip', null, 200)), 0, 120);
     backup_write(['id' => $id, 'status' => 'done', 'percent' => 100, 'step' => 'Enviado', 'note' => "Enviado do computador ($name)",
         'created_at' => date('c'), 'finished_at' => date('c'), 'created_by' => Ctx::realUserId(), 'created_by_name' => $me['full_name'] ?? $me['username'] ?? null,
-        'size' => filesize(backup_zip_path($id)), 'files' => $files, 'songs' => $songs, 'origin' => 'upload']);
+        'size' => filesize(backup_zip_path($id)), 'files' => $files, 'songs' => $songs, 'origin' => 'upload',
+        'version' => backup_zip_version(backup_zip_path($id))]);
     backup_prune();
     ok(backup_public(backup_read($id)), 'Backup enviado. Agora você pode restaurá-lo.');
 }, ['admin' => true, 'methods' => ['POST']]);

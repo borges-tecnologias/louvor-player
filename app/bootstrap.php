@@ -13,7 +13,7 @@ if (defined('APP_ROOT')) {
 }
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '1.0.3');
+define('APP_VERSION', '1.0.4');
 define('APP_NAME', 'Louvor Player');
 define('IS_CLI', PHP_SAPI === 'cli');
 
