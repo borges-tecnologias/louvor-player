@@ -17,6 +17,15 @@ Todas as mudanças importantes do Louvor Player ficam registradas aqui.
 ### Interface
 - A tela de configurações do usuário passa a se chamar **Opções** (antes "Ajustes"), para não ser confundida com a aba **Ajustes** da Administração.
 
+### App para Android (Louvor Player 1.1.0)
+- Novo **aplicativo nativo para Android** (Android 8.0 ou mais novo), pacote `br.com.borgestecnologias.louvorplayer`, que se conecta a este servidor (o endereço é escolhido na primeira tela; sugestão: play.israelborges.com.br).
+- Toca em segundo plano e com a tela desligada, com controles na notificação, na tela de bloqueio, nos fones e Bluetooth, e funciona no **Android Auto** (Favoritas, Playlists, Todas, Baixadas, Categorias e busca por voz).
+- Traz as mesmas funções do site: Início com versículo do dia, atalhos, ouvidas recentemente, playlists, Joias para redescobrir e categorias; Buscar (também dentro das letras); Biblioteca; aba **Oração** com tempo de oração, metas, sequência, histórico e **Orar juntos**; **Opções**.
+- Músicas **offline** dentro do app (uma, favoritas ou toda a biblioteca), **Baixar MP3**, **Enviar músicas** do celular e **Importar do YouTube**.
+- Playlists (criar, renomear, excluir, organizar, adicionar e remover), editar música (informações, letra, capa e playlists), **Modo Culto**, **Modo Carro**, fila de reprodução e **Compartilhar trecho da letra** com o mesmo cartão do site.
+- Igualar volume, pular silêncio, transição suave, equalizador do Android, tema de cor (o mesmo da conta no site) e Diagnóstico de reprodução.
+- Para administradores: **Administração** completa (Painel, Aprovações, Usuários com "ver como", Capas e letras, Duplicadas, Backup, Atualizar e Ajustes).
+
 ## 1.0.6 — 12/12/2026
 
 ### Compartilhar trecho da letra
