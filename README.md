@@ -12,8 +12,8 @@ Tenha seu próprio tocador de MP3 através do navegador no mesmo estilo do spoti
 
 ## Documentação e histórico
 
-- API: consulte `API.md` para detalhes de autenticação (sessão/CSRF e token `Bearer`), envelope JSON e endpoints.
-- Histórico de versões: consulte `CHANGELOG.md` para acompanhar as novidades e correções.
+- API: consulte `API.md na pasta docs` para detalhes de autenticação (sessão/CSRF e token `Bearer`), envelope JSON e endpoints.
+- Histórico de versões: consulte `CHANGELOG.md na pasta docs` para acompanhar as novidades e correções.
 
 ## Desenvolvido por
 
