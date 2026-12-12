@@ -1,6 +1,6 @@
 # Louvor-Player
 
-Tenha seu próprio tocador de MP3 através do navegador no mesmo estilo do spotify (PWA musical e API JSON com banco de dados em MySQL/MariaDB) com reprodução offline de músicas, download de mp3 direto da música, equalizador LUFS, Modo Culto, louvor, acompanhamento de letras, temporizador de oração, salas de oração e importação de áudio direto do Youtube para o formato mp3, baixando automaticamente a capa e dados do artista e nome.
+Tenha seu próprio tocador de MP3 através do navegador no mesmo estilo do spotify (PWA musical e API JSON com banco de dados em MySQL/MariaDB) com reprodução offline de músicas, download de mp3 direto da música, equalizador LUFS, Modo Culto, louvor, acompanhamento de letras, temporizador de oração, salas de oração e importação de áudio direto do Youtube para o formato mp3, baixando automaticamente a capa e dados do artista.
 
 ## Principais funcionalidades
 
