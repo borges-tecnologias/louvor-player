@@ -120,7 +120,7 @@ function renderSidebar() {
     </nav>
     <a class="sb-user" href="#/settings" data-nav="settings">
       ${u?.avatar ? html`<img class="avatar" src="${u.avatar}" alt="">` : html`<span class="avatar">${initials(u?.nome)}</span>`}
-      <span class="who"><b>${u?.nome}</b><small>Ajustes e perfil</small></span>${icon('settings', 'sm')}
+      <span class="who"><b>${u?.nome}</b><small>Opções e perfil</small></span>${icon('settings', 'sm')}
     </a>`);
   markNav(null, currentKey);
   const nav = currentKey.split(':')[0];
@@ -134,9 +134,9 @@ function renderChrome() {
     <span class="topbar-title" data-topbar-title></span>
     <button class="icon-btn" data-a="add" type="button" aria-label="Adicionar músicas">${icon('add')}</button>
     <button class="icon-btn" data-a="timer" type="button" aria-label="Tempo de oração">${icon('timer')}</button>
-    <a class="icon-btn only-mobile" href="#/settings" aria-label="Ajustes">${u?.avatar ? html`<img class="avatar" style="width:32px;height:32px" src="${u.avatar}" alt="">` : html`<span class="avatar" style="width:32px;height:32px;font-size:12px">${initials(u?.nome)}</span>`}</a>`);
+    <a class="icon-btn only-mobile" href="#/settings" aria-label="Opções">${u?.avatar ? html`<img class="avatar" style="width:32px;height:32px" src="${u.avatar}" alt="">` : html`<span class="avatar" style="width:32px;height:32px;font-size:12px">${initials(u?.nome)}</span>`}</a>`);
   $('#tabbar').innerHTML = String(html`
-    ${[['home', 'Início', 'home'], ['search', 'Buscar', 'search'], ['library', 'Biblioteca', 'library-music'], ['prayer', 'Oração', 'self-improvement'], ['settings', 'Ajustes', 'settings']].map(([k, label, ic]) => html`
+    ${[['home', 'Início', 'home'], ['search', 'Buscar', 'search'], ['library', 'Biblioteca', 'library-music'], ['prayer', 'Oração', 'self-improvement'], ['settings', 'Opções', 'settings']].map(([k, label, ic]) => html`
       <a class="tab" href="#/${k}" data-nav="${k}">${icon(ic, 'i-out')}${icon(['home', 'library-music', 'self-improvement', 'settings'].includes(ic) ? `${ic}-fill` : ic, 'i-fill')}<span>${label}</span></a>`)}`);
   if (u?.is_impersonating) {
     const b = document.createElement('div');

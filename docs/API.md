@@ -56,6 +56,8 @@ Corpos podem ser JSON (`Content-Type: application/json`) ou `multipart/form-data
 |---|---|---|---|
 | `bootstrap` | GET | — | `user`, `is_real_admin`, `tracks[]`, `playlists[]`, `categories[]`, `prayer_timer`, `server_time`, `version` (tudo de uma vez: use na abertura do app) |
 | `me` | GET | — | usuário atual |
+| `register_status` | GET (sem login) | — | `{ public_signup }`: se o cadastro público está aberto |
+| `register` | POST (sem login) | `full_name`, `username`, `email` (opcional), `password`, `password_confirm`, `device_name` (app nativo) | App nativo (com `device_name`): `{ token, token_type, expires_at, user }`, como o login. Navegador: exige `X-CSRF-Token` e já entra na conta. Só funciona com o cadastro aberto (senão 403); limite de 5 cadastros por hora por conexão (429) |
 | `update_profile` | POST multipart | `full_name`, `avatar` (arquivo ou data-URL base64) | usuário |
 | `change_password` | POST | `current_password`, `new_password` (+ `username` se deslogado) | revoga os outros tokens |
 | `save_user_theme` | POST | `theme`: default, purple, blue, green, red, gold, rose, auto | — |
@@ -135,7 +137,8 @@ O SQL do backup usa `utf8mb4_unicode_ci` e importa em MySQL 5.7/8.x e MariaDB 10
 
 ### Administração (somente admin)
 `admin_dashboard`, `users_list`, `create_user`, `update_user`, `delete_user`, `get_pending_songs`,
-`update_song_visibility` (`song_id`, `status`), `impersonate` (`user_id`), `stop_masquerade`.
+`update_song_visibility` (`song_id`, `status`), `impersonate` (`user_id`), `stop_masquerade`,
+`settings_get` (ajustes do sistema com definição e valor atual) e `settings_save` (`key`, `value`).
 
 ## Reprodução em segundo plano — recomendações para o app nativo
 

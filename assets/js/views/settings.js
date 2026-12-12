@@ -28,12 +28,12 @@ const sw = (key, label, desc, { disabled = false } = {}) => html`
   <span class="switch"><input type="checkbox" data-set="${key}" ${state.settings[key] ? 'checked' : ''} ${disabled ? 'disabled' : ''}></span></label>`;
 
 export default {
-  title: 'Ajustes',
+  title: 'Opções',
   render(root) {
     const u = state.user;
     const paint = () => {
       root.innerHTML = String(html`
-        <header class="page-head"><h1>Ajustes</h1></header>
+        <header class="page-head"><h1>Opções</h1></header>
         <div class="grid-2" style="align-items:start">
           <div class="stack">
             <section class="card">

@@ -1,4 +1,4 @@
--- Louvor Player — esquema para instalação limpa (versão 1.0.6)
+-- Louvor Player — esquema para instalação limpa (versão 1.0.7)
 -- Compatível com MySQL 5.7+/8.x e MariaDB 10.3+. Gerado por bin/build-schema.php — não edite à mão.
 
 SET NAMES utf8mb4;
@@ -19,6 +19,14 @@ CREATE TABLE IF NOT EXISTS `api_tokens` (
   KEY `idx_api_tokens_user` (`user_id`),
   KEY `idx_api_tokens_expires` (`expires_at`),
   KEY `fk_api_tokens_impersonator` (`impersonated_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_settings` (
+  `name` varchar(64) NOT NULL,
+  `value` text DEFAULT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `updated_by` int(11) DEFAULT NULL,
+  PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `auth_attempts` (
@@ -193,6 +201,7 @@ CREATE TABLE IF NOT EXISTS `youtube_jobs` (
 -- Dados iniciais
 INSERT INTO `categories` (`name`) SELECT 'Indefinida' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `categories` WHERE `name` = 'Indefinida');
 INSERT IGNORE INTO `schema_migrations` (`version`) VALUES ('2026_12_10_001_v3_upgrade');
+INSERT IGNORE INTO `schema_migrations` (`version`) VALUES ('2026_12_12_001_app_settings');
 
 -- Chaves estrangeiras (no fim: funciona em qualquer ordem)
 ALTER TABLE `api_tokens` ADD CONSTRAINT `fk_api_tokens_impersonator` FOREIGN KEY (`impersonated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;

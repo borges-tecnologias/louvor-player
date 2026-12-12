@@ -542,3 +542,14 @@ route('update_cancel', function (): void {
     @unlink(update_state_path());
     ok(null, ($s['status'] ?? '') === 'ready' ? 'Pacote descartado.' : 'Pronto.');
 }, ['admin' => true, 'methods' => ['POST']]);
+
+/* --- Ajustes do sistema (restrições e funcionalidades) ----------------------- */
+route('settings_get', fn() => ok(['settings' => app_settings_public()]), ['admin' => true]);
+
+route('settings_save', function (): void {
+    $key = input_str('key', '', null, 64);
+    $value = app_setting_set($key, input('value'), Ctx::realUserId());
+    $def = app_settings_defs()[$key];
+    $msg = $def['type'] === 'bool' ? ($def['label'] . ($value ? ': ativado.' : ': desativado.')) : 'Ajuste salvo.';
+    ok(['key' => $key, 'value' => $value], $msg);
+}, ['admin' => true, 'methods' => ['POST']]);

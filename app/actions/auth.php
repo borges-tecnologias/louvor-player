@@ -11,6 +11,33 @@ route('login', function (): void {
     ok($token + ['user' => format_user($user)], 'Login realizado com sucesso.');
 }, ['auth' => false, 'methods' => ['POST']]);
 
+/**
+ * Cadastro público (só quando Administração → Ajustes → "Abrir cadastro público" está ativado).
+ * Navegador: entra na conta já criada (sessão). App nativo: devolve um token Bearer, como o login.
+ */
+route('register_status', fn() => ok(['public_signup' => (bool)app_setting('public_signup')]), ['auth' => false, 'methods' => ['GET']]);
+
+route('register', function (): void {
+    $native = Ctx::$mode === 'bearer' || isset($_SERVER['HTTP_AUTHORIZATION']) || input('device_name') !== null;
+    if (!$native) {
+        app_session_start();
+        verify_csrf();
+    }
+    if (trim((string)input('website', '')) !== '') {
+        fail('Cadastro recusado.', 422); // campo invisível preenchido: robô
+    }
+    $user = public_register(
+        input_str('username', '', null, 50), input_str('full_name', '', null, 255), input_str('email', '', null, 255),
+        (string)input('password', ''), (string)input(['password_confirm', 'confirm'], '')
+    );
+    if ($native) {
+        $token = create_api_token((int)$user['id'], null, input_str('device_name', 'App', null, 120), 90);
+        ok($token + ['user' => format_user($user)], 'Conta criada com sucesso.');
+    }
+    session_login($user);
+    ok(['user' => format_user($user)], 'Conta criada com sucesso. Bem-vindo!');
+}, ['auth' => false, 'methods' => ['POST'], 'session_write' => true]);
+
 route('logout', function (): void {
     if (Ctx::$mode === 'bearer' && Ctx::$tokenId) {
         q_exec('DELETE FROM api_tokens WHERE id = ?', [Ctx::$tokenId]);

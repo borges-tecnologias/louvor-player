@@ -2,6 +2,21 @@
 
 Todas as mudanças importantes do Louvor Player ficam registradas aqui.
 
+## 1.0.7 — 12/12/2026
+
+### Administração
+- Nova aba **Ajustes**, depois de Backup, com opções que valem para todo o Louvor Player e são salvas na hora. Ela reúne restrições e funcionalidades que podem ser ativadas ou desativadas.
+- Primeira opção: **Abrir cadastro público** (desativada por padrão).
+
+### Cadastro de novos usuários
+- Com o cadastro público aberto, a tela de login mostra o botão **Novo usuário**, e qualquer pessoa pode criar a própria conta informando nome, usuário, e-mail (opcional) e senha. Ao terminar, já entra no app.
+- As contas criadas pelo cadastro são de usuário comum, e as músicas que elas enviarem continuam aguardando aprovação.
+- Proteções: limite de cadastros por conexão e bloqueio de robôs.
+- O banco de dados ganha a tabela de ajustes, criada automaticamente pela aba **Atualizar** ou pelo `install.php`.
+
+### Interface
+- A tela de configurações do usuário passa a se chamar **Opções** (antes "Ajustes"), para não ser confundida com a aba **Ajustes** da Administração.
+
 ## 1.0.6 — 12/12/2026
 
 ### Compartilhar trecho da letra

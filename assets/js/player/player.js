@@ -25,7 +25,7 @@ audio.setAttribute('x-webkit-airplay', 'allow');
 
 const TARGET_LUFS = -14;
 
-/* --- Diagnóstico: últimos eventos de reprodução (Ajustes → Diagnóstico) ------ */
+/* --- Diagnóstico: últimos eventos de reprodução (Opções → Diagnóstico) ------ */
 const diag = local.get('diag', []);
 export function logDiag(type, detail = '') {
   diag.push({ t: Date.now(), type, detail: String(detail).slice(0, 160), vis: document.visibilityState[0], net: navigator.onLine ? 1 : 0 });

@@ -13,7 +13,7 @@ if (defined('APP_ROOT')) {
 }
 
 define('APP_ROOT', dirname(__DIR__));
-define('APP_VERSION', '1.0.6');
+define('APP_VERSION', '1.0.7');
 define('APP_NAME', 'Louvor Player');
 define('IS_CLI', PHP_SAPI === 'cli');
 
@@ -39,6 +39,7 @@ require __DIR__ . '/lib/media.php';
 require __DIR__ . '/lib/tracks.php';
 require __DIR__ . '/lib/backup.php';
 require __DIR__ . '/lib/update.php';
+require __DIR__ . '/lib/settings.php';
 
 /** Inicia a sessão PHP com parâmetros seguros e duradouros (1 ano). */
 function app_session_start(): void

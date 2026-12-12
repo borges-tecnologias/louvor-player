@@ -11,7 +11,7 @@
  * Funciona sozinho (não depende da configuração do app). Depois de instalar, apague este arquivo.
  */
 declare(strict_types=1);
-const INST_VERSION = '1.0.6';
+const INST_VERSION = '1.0.7';
 const INST_MIN_PHP = '8.1.0';
 const INST_SRC = __DIR__;
 // Nunca copiados nem substituídos (dados e configuração de cada instalação).
